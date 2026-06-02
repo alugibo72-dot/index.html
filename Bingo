@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BINGO – Football Mates Italia</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --dark: #0a0e1a;
+    --card-bg: #111827;
+    --green: #16a34a;
+    --red: #dc2626;
+    --blue: #1d4ed8;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --orange: #ea580c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 10px 40px;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(22,163,74,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 0%, rgba(220,38,38,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(255,215,0,0.08) 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .header .brand {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2rem, 7vw, 3.4rem);
+    background: linear-gradient(135deg, var(--green) 0%, #fff 40%, var(--red) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+  }
+  .header .subtitle {
+    font-size: clamp(0.75rem, 2.5vw, 1rem);
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+
+  /* ── BINGO LETTERS ── */
+  .bingo-title {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .bingo-letter {
+    width: clamp(42px, 11vw, 64px);
+    height: clamp(42px, 11vw, 64px);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+    font-weight: 400;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    border: 3px solid rgba(255,255,255,0.2);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .bl-b { background: linear-gradient(135deg, #16a34a, #14532d); }
+  .bl-i { background: linear-gradient(135deg, #dc2626, #7f1d1d); }
+  .bl-n { background: linear-gradient(135deg, #d97706, #78350f); }
+  .bl-g { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+  .bl-o { background: linear-gradient(135deg, #7c3aed, #3b0764); }
+
+  /* ── GRID ── */
+  .grid-wrapper {
+    background: linear-gradient(145deg, #1a2235, #0f172a);
+    border-radius: 20px;
+    padding: 14px;
+    border: 2px solid rgba(255,215,0,0.3);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  /* ── CELL ── */
+  .cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border: 2px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+    padding: 4px;
+    user-select: none;
+  }
+  .cell:hover { transform: scale(1.06); }
+  .cell:active { transform: scale(0.97); }
+
+  .cell .icon { font-size: clamp(1.2rem, 3.5vw, 1.8rem); line-height: 1; }
+  .cell .label {
+    font-size: clamp(0.38rem, 1.4vw, 0.62rem);
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.2;
+    margin-top: 2px;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    word-break: break-word;
+    padding: 0 2px;
+  }
+
+  /* Colori per tipo carta */
+  .cell.type-tickets   { background: linear-gradient(135deg, #0d9488 0%, #134e4a 100%); }
+  .cell.type-wp        { background: linear-gradient(135deg, #7c3aed 0%, #3b0764 100%); }
+  .cell.type-energy    { background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%); }
+  .cell.type-spin      { background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%); }
+  .cell.type-gold      { background: linear-gradient(135deg, #b45309 0%, #451a03 100%); }
+  .cell.type-mission   { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%); }
+  .cell.type-platinum  { background: linear-gradient(135deg, #475569 0%, #0f172a 100%); }
+  .cell.type-saluto    { background: linear-gradient(135deg, #ea580c 0%, #431407 100%); }
+
+  /* JOLLY – GIBO */
+  .cell.jolly {
+    background: linear-gradient(135deg, #854d0e, #713f12, #92400e) !important;
+    border: 3px solid var(--gold) !important;
+    box-shadow: 0 0 18px rgba(255,215,0,0.5), inset 0 0 12px rgba(255,165,0,0.15) !important;
+  }
+  .cell.jolly .label { color: var(--gold); font-size: clamp(0.5rem, 1.8vw, 0.75rem); }
+  .jolly-badge {
+    position: absolute;
+    top: 3px; right: 3px;
+    background: var(--gold);
+    color: #000;
+    font-size: 0.45rem;
+    font-weight: 900;
+    padding: 1px 3px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  /* CHECKED state */
+  .cell.checked::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(1px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: #fff;
+    font-weight: 900;
+    border-radius: 8px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.8);
+    display: flex;
+  }
+  .cell.jolly.checked::after {
+    background: rgba(255,215,0,0.25);
+    color: var(--gold);
+  }
+
+  /* BINGO WIN overlay */
+  .cell.bingo-win {
+    animation: pulse-win 0.6s ease infinite alternate;
+  }
+  @keyframes pulse-win {
+    from { box-shadow: 0 0 0 0 rgba(255,215,0,0.6); }
+    to   { box-shadow: 0 0 0 6px rgba(255,215,0,0); }
+  }
+
+  /* ── BUTTONS ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 520px;
+  }
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-reset {
+    background: linear-gradient(135deg, #16a34a, #14532d);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(22,163,74,0.4);
+  }
+  .btn-shuffle {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #000;
+    box-shadow: 0 4px 12px rgba(255,165,0,0.4);
+  }
+
+  /* ── BINGO BANNER ── */
+  .bingo-banner {
+    display: none;
+    text-align: center;
+    margin-top: 18px;
+    animation: pop-in 0.4s cubic-bezier(.36,1.56,.64,1) forwards;
+  }
+  .bingo-banner.show { display: block; }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .bingo-banner h2 {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.2rem, 8vw, 3.5rem);
+    background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.6));
+    letter-spacing: 2px;
+  }
+  .bingo-banner p {
+    color: #fff;
+    font-size: 1rem;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 14px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50px;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius: 50px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: right;
+    margin-top: 4px;
+    max-width: 520px;
+    width: 100%;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 28px;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+  .footer span { color: var(--gold); opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">Football Mates</div>
+  <div class="subtitle">⚽ Italia Community · Bingo Card ⚽</div>
+</div>
+
+<div class="bingo-title">
+  <div class="bingo-letter bl-b">B</div>
+  <div class="bingo-letter bl-i">I</div>
+  <div class="bingo-letter bl-n">N</div>
+  <div class="bingo-letter bl-g">G</div>
+  <div class="bingo-letter bl-o">O</div>
+</div>
+
+<div class="grid-wrapper">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill"></div>
+</div>
+<div class="progress-label" id="progressLabel">0 / 24 segnati</div>
+
+<div class="controls">
+  <button class="btn btn-reset" onclick="resetCard()">🔄 Reset</button>
+  <button class="btn btn-shuffle" onclick="shuffleCard()">🔀 Nuova Card</button>
+</div>
+
+<div class="bingo-banner" id="bingoBanner">
+  <h2>🏆 BINGO! 🏆</h2>
+  <p>Complimenti! Hai completato una linea! ⚽🎉</p>
+</div>
+
+<div class="footer">
+  Tocca una casella per segnarla &nbsp;·&nbsp; <span>Football Mates Italia</span>
+</div>
+
+<script>
+// Tutte le carte disponibili nel gioco
+const ALL_CARDS = [
+  // Tickets
+  { icon: '🎟️', label: '5 Tickets',    type: 'tickets' },
+  { icon: '🎟️', label: '100 Tickets',  type: 'tickets' },
+  { icon: '🎟️', label: '2000 Tickets', type: 'tickets' },
+  // WebPoints
+  { icon: '💎', label: '10 WP',         type: 'wp' },
+  { icon: '💎', label: '50 WP',         type: 'wp' },
+  { icon: '💎', label: '100 WP',        type: 'wp' },
+  { icon: '💎', label: '500 WP',        type: 'wp' },
+  // Energy
+  { icon: '⚡', label: '850 Energy',    type: 'energy' },
+  { icon: '⚡', label: '5K Energy',     type: 'energy' },
+  // Spin Limit
+  { icon: '🌀', label: '2000 Spin Limit', type: 'spin' },
+  { icon: '🌀', label: 'Spin Extra',    type: 'spin' },
+  // Gold Card
+  { icon: '⭐', label: 'Gold Card',     type: 'gold' },
+  { icon: '⭐', label: 'Gold Card x3',  type: 'gold' },
+  // Platinum
+  { icon: '🥇', label: 'Platinum 3000', type: 'platinum' },
+  { icon: '🥇', label: 'Platinum Card', type: 'platinum' },
+  // Missioni
+  { icon: '🗒️', label: 'Missione\nCompletata', type: 'mission' },
+  { icon: '🗒️', label: 'Missione\nStagionale', type: 'mission' },
+  { icon: '🗒️', label: 'Punti Saluto\n+25', type: 'saluto' },
+  { icon: '🗒️', label: 'Punti Saluto\n+50', type: 'saluto' },
+  { icon: '🏆', label: 'Torneo\nVinto', type: 'mission' },
+  { icon: '🎯', label: '3 Vittorie\ndi fila', type: 'mission' },
+  { icon: '🎯', label: '5 Partite\ngiocate', type: 'mission' },
+  { icon: '🎰', label: 'Ruota\nFortuna', type: 'spin' },
+  { icon: '🃏', label: 'Carta Rara\nOttenuta', type: 'gold' },
+];
+
+const JOLLY = {
+  icon: '⚽',
+  label: 'G I B O\nJOLLY',
+  type: 'jolly',
+  isJolly: true
+};
+
+let cells = [];
+let checkedSet = new Set();
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildCard() {
+  const shuffled = shuffle(ALL_CARDS).slice(0, 24);
+  // Insert JOLLY at center (index 12)
+  const board = [...shuffled.slice(0, 12), JOLLY, ...shuffled.slice(12)];
+  return board;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  cells.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = `cell type-${card.type}${card.isJolly ? ' jolly' : ''}`;
+    if (checkedSet.has(i)) div.classList.add('checked');
+
+    if (card.isJolly) {
+      div.innerHTML = `
+        <span class="jolly-badge">JOLLY</span>
+        <span class="icon">⚽</span>
+        <span class="label">GIBO</span>
+      `;
+      // Jolly is always checked
+      div.classList.add('checked');
+      checkedSet.add(i);
+    } else {
+      div.innerHTML = `
+        <span class="icon">${card.icon}</span>
+        <span class="label">${card.label.replace(/\n/g, '<br>')}</span>
+      `;
+      div.addEventListener('click', () => toggleCell(i));
+    }
+
+    grid.appendChild(div);
+  });
+
+  updateProgress();
+  checkBingo();
+}
+
+function toggleCell(i) {
+  if (cells[i].isJolly) return;
+  if (checkedSet.has(i)) {
+    checkedSet.delete(i);
+  } else {
+    checkedSet.add(i);
+  }
+  renderGrid();
+}
+
+function updateProgress() {
+  const total = 24; // excluding jolly center
+  const marked = [...checkedSet].filter(i => !cells[i].isJolly).length;
+  const pct = (marked / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${marked} / ${total} segnati`;
+}
+
+// Win lines: rows, cols, diagonals
+function getLines() {
+  const lines = [];
+  // Rows
+  for (let r = 0; r < 5; r++) {
+    lines.push([r*5, r*5+1, r*5+2, r*5+3, r*5+4]);
+  }
+  // Cols
+  for (let c = 0; c < 5; c++) {
+    lines.push([c, c+5, c+10, c+15, c+20]);
+  }
+  // Diagonals
+  lines.push([0,6,12,18,24]);
+  lines.push([4,8,12,16,20]);
+  return lines;
+}
+
+function checkBingo() {
+  const lines = getLines();
+  let won = false;
+  const grid = document.getElementById('grid');
+  const allCells = grid.querySelectorAll('.cell');
+
+  // Reset win animation
+  allCells.forEach(c => c.classList.remove('bingo-win'));
+
+  for (const line of lines) {
+    if (line.every(i => checkedSet.has(i))) {
+      won = true;
+      line.forEach(i => allCells[i].classList.add('bingo-win'));
+    }
+  }
+
+  const banner = document.getElementById('bingoBanner');
+  if (won) {
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function resetCard() {
+  checkedSet = new Set([12]); // keep jolly
+  renderGrid();
+  document.getElementById('bingoBanner').classList.remove('show');
+}
+
+function shuffleCard() {
+  cells = buildCard();
+  checkedSet = new Set([12]); // jolly always checked
+  renderGrid();
+  document.getElementById('bingoBanner').classList.remove('show');
+}
+
+// Init
+shuffleCard();
+</script>
+</body>
+</html>
